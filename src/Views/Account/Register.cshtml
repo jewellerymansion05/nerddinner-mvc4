@@ -1,37 +1,10 @@
-﻿@model NerdDinner.Models.RegisterModel
-@{
-    ViewBag.Title = "Register";
-}
-
-<hgroup class="title">
-    <h1>@ViewBag.Title.</h1>
-    <h2>Create a new account.</h2>
-</hgroup>
-
-@using (Html.BeginForm()) {
-    @Html.AntiForgeryToken()
-    @Html.ValidationSummary()
-
-    <fieldset>
-        <legend>Registration Form</legend>
-        <ol>
-            <li>
-                @Html.LabelFor(m => m.UserName)
-                @Html.TextBoxFor(m => m.UserName)
-            </li>
-            <li>
-                @Html.LabelFor(m => m.Password)
-                @Html.PasswordFor(m => m.Password)
-            </li>
-            <li>
-                @Html.LabelFor(m => m.ConfirmPassword)
-                @Html.PasswordFor(m => m.ConfirmPassword)
-            </li>
-        </ol>
-        <input type="submit" value="Register" />
-    </fieldset>
-}
-
-@section Scripts {
-    @Scripts.Render("~/bundles/jqueryval")
-}
+@model RegisterModel
+@{ ViewData["Title"] = "Register"; }
+<h1>Register</h1>
+<form asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div><label asp-for="UserName"></label><input asp-for="UserName" /></div>
+    <div><label asp-for="Password"></label><input asp-for="Password" /></div>
+    <div><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" /></div>
+    <button type="submit">Register</button>
+</form>

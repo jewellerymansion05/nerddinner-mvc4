@@ -1,0 +1,30 @@
+{
+  "$schema": "tasks-schema.json",
+  "description": ".NET version upgrade plan from .NET Framework 4.5 to .NET 8.0",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-to-net8",
+      "description": "Upgrade NerdDinner from .NET Framework 4.5 to .NET 8.0",
+      "reason": "The current .NET Framework 4.5 target is unsupported, and the user explicitly requested an upgrade to .NET 8. Note that .NET 8 reached end of support on November 10, 2026.",
+      "requirements": "Upgrade the NerdDinner project from .NET Framework 4.5 to .NET 8 (net8.0). Cover the legacy project and ASP.NET MVC application migration, dependency compatibility, and necessary API changes at a high level.",
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "status": "success",
+      "taskSummary": "Upgraded NerdDinner to ASP.NET Core on net8.0, modernized MVC/Web API, EF Core, authentication, geospatial logic, and solution configuration.",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "upgrade-to-lts-20261130181516",
+    "projectName": "NerdDinner",
+    "language": "dotnet",
+    "createdAt": "2026-11-30T23:15:22\u002B05:00",
+    "version": "1.0"
+  }
+}

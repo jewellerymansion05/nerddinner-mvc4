@@ -1,64 +1,49 @@
-﻿using System;
-using System.Globalization;
-using System.Linq;
-using System.Web.Mvc;
-using NerdDinner.Helpers;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NerdDinner.Models;
 
-namespace NerdDinner.Controllers
+namespace NerdDinner.Controllers;
+
+[Authorize]
+public class RSVPController : Controller
 {
-    public class RSVPController : Controller
+    private readonly NerdDinnerContext db;
+    public RSVPController(NerdDinnerContext context) => db = context;
+
+    public async Task<IActionResult> Register(int id)
     {
-        private NerdDinnerContext db = new NerdDinnerContext();
+        await RegisterForDinner(id);
+        return RedirectToAction("Details", "Dinners", new { id });
+    }
 
-        //
-        // HTTP: /RSVP/Register/1
-        [Authorize]
-        public ActionResult Register(int id)
+    [HttpPost]
+    public async Task<IActionResult> RegisterAjax(int id)
+    {
+        await RegisterForDinner(id);
+        return Content("Thanks - we'll see you there!");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CancelAjax(int id)
+    {
+        var dinner = await db.Dinners.Include(d => d.RSVPs).FirstOrDefaultAsync(d => d.DinnerID == id);
+        var rsvp = dinner?.RSVPs.SingleOrDefault(r => r.AttendeeName == User.Identity?.Name);
+        if (rsvp is not null)
         {
-            RegisterForDinner(id);
-            return RedirectToAction("Details", "Dinners", new { id = id });
+            db.RSVPs.Remove(rsvp);
+            await db.SaveChangesAsync();
         }
+        return Content("Sorry you can't make it!");
+    }
 
-        //
-        // AJAX: /Dinners/RegisterAjax/1
-        [Authorize, HttpPost]
-        public ActionResult RegisterAjax(int id)
+    private async Task RegisterForDinner(int id)
+    {
+        var dinner = await db.Dinners.Include(d => d.RSVPs).FirstOrDefaultAsync(d => d.DinnerID == id);
+        if (dinner is not null && !dinner.IsUserRegistered(User.Identity?.Name))
         {
-            RegisterForDinner(id);
-            return Content("Thanks - we'll see you there!");
-        }
-
-        private void RegisterForDinner(int id)
-        {
-            Dinner dinner = db.Dinners.Find(id);
-
-            if (!dinner.IsUserRegistered(User.Identity.Name))
-            {
-                RSVP rsvp = new RSVP();
-                rsvp.AttendeeName = User.Identity.Name;
-
-                dinner.RSVPs.Add(rsvp);
-                db.SaveChanges();
-            }
-        }
-
-        //
-        // AJAX: /RSVP/CancelAjax/1
-
-        [Authorize, HttpPost]
-        public ActionResult CancelAjax(int id)
-        {
-            Dinner dinner = db.Dinners.Find(id);
-
-            RSVP rsvp = dinner.RSVPs.SingleOrDefault(r => this.User.Identity.Name ==  r.AttendeeName);
-            if (rsvp != null)
-            {
-                db.RSVPs.Remove(rsvp);
-                db.SaveChanges();
-            }
-
-            return Content("Sorry you can't make it!");
+            dinner.RSVPs.Add(new RSVP { DinnerID = id, AttendeeName = User.Identity?.Name ?? string.Empty });
+            await db.SaveChangesAsync();
         }
     }
 }
